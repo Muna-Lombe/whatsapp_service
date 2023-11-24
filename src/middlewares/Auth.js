@@ -1,4 +1,5 @@
-import jwt from 'jsonwebtoken';
+const jwt = require('jsonwebtoken');
+
 
 const verifyToken = async (req, res, next) => {
   const token =
@@ -20,4 +21,4 @@ const verifyToken = async (req, res, next) => {
   return next();
 };
 
-export { verifyToken };
+module.exports =  { verifyToken };

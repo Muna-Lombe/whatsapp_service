@@ -1,10 +1,10 @@
-import { Router } from 'express';
-import MessageController from '../controllers/MessagesController';
-import { verifyToken } from '../middlewares/Auth';
+const { Router } = require('express');
+const {MessageController} = require('../controllers/MessagesController');
+const { verifyToken } = require('../middlewares/Auth');
 
 const router = Router();
 
 router.post('/send-message', verifyToken, MessageController.sendMessage);
 router.post('/send-message-template', verifyToken, MessageController.sendMessageTemplate);
 
-export default router;
+module.exports= {router};

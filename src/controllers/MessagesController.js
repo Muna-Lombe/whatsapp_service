@@ -1,4 +1,4 @@
-import MessageService from '../services/MessagesService';
+const {MessageService} = require('../services/MessagesService');
 
 class MessageController {
 
@@ -53,5 +53,5 @@ class MessageController {
   }
 
 }
-
-export default MessageController;
+const MsgCtrlr = new MessageController
+module.exports={MessageController};

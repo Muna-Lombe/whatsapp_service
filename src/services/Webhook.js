@@ -1,4 +1,4 @@
-import MessagesService from './MessagesService';
+const {MessagesService} = require('./MessagesService');
 
 class Webhook {
   // Accepts GET requests at the /webhook endpoint. You need this URL to setup webhook initially.
@@ -9,12 +9,12 @@ class Webhook {
      *This will be the Verify Token value when you set up webhook
     **/
     const verify_token = process.env.VERIFY_TOKEN;
-
+    
     // Parse params from the webhook verification request
-    let mode = req.query["hub.mode"];
-    let token = req.query["hub.verify_token"];
-    let challenge = req.query["hub.challenge"];
-
+    let mode = req.query["hub.mode"] || false;
+    let token = req.query["hub.verify_token"] ||false;
+    let challenge = req.query["hub.challenge"] || false;
+    console.log("started setup, checking values:", mode, token, challenge)
     // Check if a token and mode were sent
     if (mode && token) {
       // Check the mode and token sent are correct
@@ -26,6 +26,8 @@ class Webhook {
         // Responds with '403 Forbidden' if verify tokens do not match
         res.sendStatus(403);
       }
+    }else{
+      res.sendStatus(403)
     }
   }
 
@@ -63,4 +65,4 @@ const isValidBodyEntry = (body) => {
   }
   return false;
 }
-export default Webhook;
+module.exports =  {Webhook};

@@ -1,0 +1,10 @@
+To expose your local API server through Postman and obtain a secure HTTP URL, you can make use of Postman's mock server feature.
+
+Here are the steps you can follow:
+
+Create a new request in Postman and specify the method and URL of your local API server.
+Add the necessary request body and headers, including your Postman API Key.
+Send the request to the Postman API to create a mock server.
+Retrieve the mock server URL using the "GET All Mocks" endpoint.
+Use the obtained mock server URL to send requests to your local API server.
+For detailed instructions and examples, you can refer to the Postman documentation on creating a mock server.

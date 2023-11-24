@@ -1,4 +1,4 @@
-import axios from "axios";
+const axios = require("axios");
 
 class MessagesService {
 
@@ -26,7 +26,7 @@ class MessagesService {
           console.log(`message sent to ${to}`);
         })
         .catch((error) => {
-          console.log('🚀 ~ file: MessagesService.js ~ line 27 ~ MessagesService ~ sendMessage ~ error', error.response.data)
+          console.log('🚀 ~ file: MessagesService.js ~ line 28 ~ MessagesService ~ sendMessage ~ error', error.response.data)
           throw { message: 'Error to send message' };
         })
     } catch (error) {
@@ -57,7 +57,7 @@ class MessagesService {
           console.log(`message sent to ${to}`);
         })
         .catch((error) => {
-          console.log('🚀 ~ file: MessagesService.js ~ line 27 ~ MessagesService ~ sendMessage ~ error', error.response.data)
+          console.log('🚀 ~ file: MessagesService.js ~ line 60 ~ MessagesService ~ sendMessage ~ error', error.response.data)
           throw { message: 'Error to send message' };
         })
     } catch (error) {
@@ -66,4 +66,4 @@ class MessagesService {
   }
 }
 
-export default MessagesService;
+module.exports =  {MessagesService};
