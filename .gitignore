@@ -1,4 +1,7 @@
-/node_modules
+node_modules/
+.wrangler/
+.dev.vars
 .env
-/dist
-/yarn.lock
+dist/
+.yarn/
+.yarnrc.yml
