@@ -4,4 +4,4 @@ compatibility_date = "2025-02-24"
 
 [[kv_namespaces]]
 binding = "KATUNDU_STORE"
-id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+id = "8d8c85b8e7414c84a700bf34d4181e7d"
