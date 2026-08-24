@@ -1,0 +1,7 @@
+name = "katundu-whatsapp-store"
+main = "src/worker.js"
+compatibility_date = "2025-02-24"
+
+[[kv_namespaces]]
+binding = "KATUNDU_STORE"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"

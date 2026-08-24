@@ -1,118 +1,79 @@
-# Ta-vivo WhatsApp service
+# Katundu WhatsApp Store
 
-This is a WhatsApp service for Ta-vivo or any other project to send and receive messages via WhatsApp business.
+Katundu is a Cloudflare Worker-powered WhatsApp storefront. Customers can browse
+the catalog, add items to a persistent cart, and place an order entirely in a
+WhatsApp conversation. Products, carts, orders, and processed webhook IDs are
+stored in Cloudflare KV.
 
-:warning: For developments, you need HTTPS to work, at this point I recommend using ngrok to make an HTTPS tunnel (Check the docs below).
+## Architecture
 
----
+- **Cloudflare Worker** handles Meta webhook verification and incoming WhatsApp messages.
+- **Cloudflare KV** (`KATUNDU_STORE`) persists the catalog, carts, orders, and webhook idempotency records.
+- **Meta WhatsApp Cloud API** delivers outbound customer messages.
+- **Operator API** exposes catalog and order management behind an API key.
 
-# Table of content
+No database credentials or Meta secrets are committed. Configure secrets with
+Wrangler before deploying.
 
-  - [Get started](#get-started)
-    - [Get the access token from Meta](#get-the-access-token-from-meta)
-    - [Start the server](#start-the-server)
-  - [Endpoints](#endpoints)
-  - [Docker](#docker)
+## Setup
 
----
+1. Install dependencies with `npm install`.
+2. Create a KV namespace and put its ID in `wrangler.toml`:
 
-## Get started
+   ```bash
+   npx wrangler kv namespace create KATUNDU_STORE
+   ```
 
-```bash
-yarn
-```
+3. Set the required Worker secrets:
 
-Create the `.env` file into `api` directory, use the `example.env` file;
+   ```bash
+   npx wrangler secret put META_VERIFY_TOKEN
+   npx wrangler secret put META_APP_SECRET
+   npx wrangler secret put META_ACCESS_TOKEN
+   npx wrangler secret put META_PHONE_NUMBER_ID
+   npx wrangler secret put ADMIN_API_KEY
+   ```
 
-```bash
-cp example.env .env
-```
+4. Seed the catalog using an authenticated request after deployment:
 
-Create a simple JWT to make requests;
+   ```bash
+   curl -X POST "https://<worker-domain>/api/admin/seed" \
+     -H "Authorization: Bearer <ADMIN_API_KEY>"
+   ```
 
-```bash
-node src/utils/createJWT.js
-```
+5. In Meta's WhatsApp configuration, use `https://<worker-domain>/webhook` as
+   the callback URL and use `META_VERIFY_TOKEN` as the verify token. Subscribe
+   to the `messages` webhook field.
 
-### Get the access token from Meta
+## Customer commands
 
-Now follow the Meta documentation to get the `WHATSAPP_PHONE_ID` and `WHATSAPP_TOKEN`;
+| Message | Result |
+| --- | --- |
+| `hi`, `menu`, or `help` | Shows the Katundu shopping menu. |
+| `catalog` | Shows the complete seeded catalog. |
+| `category groceries` | Filters the catalog by category. |
+| `add KAT-001 2` | Adds two units of a product to the cart. |
+| `cart` | Shows the current cart and its total. |
+| `remove KAT-001` | Removes a product from the cart. |
+| `checkout` | Creates an order and sends a reference number. |
 
-From the documentation follow the steps;
+## Operator API
 
-- 1. Set up Developer Assets and Platform Access
-- 3. Configure a Webhook
+All `/api/*` routes require `Authorization: Bearer <ADMIN_API_KEY>`.
 
-[https://developers.facebook.com/docs/whatsapp/cloud-api/get-started](https://developers.facebook.com/docs/whatsapp/cloud-api/get-started)
+- `GET /api/products` — list catalog items.
+- `POST /api/admin/seed` — idempotently write the built-in mock catalog.
+- `GET /api/orders` — list recent orders.
+- `PATCH /api/orders/:id` — update an order with `{ "status": "confirmed" }`.
 
-
-Note: The `WHATSAPP_PHONE_ID` is on `Send and receive messages` section inside the `WhatsApp` product in `Meta for developers` page. The `VERIFY_TOKEN` is a string create by yourself, this can be any string, this is used to verify the callback URL.
-
-### Start the server
-
-```bash
-yarn dev
-```
-
-WhatsApp business no accepted callback url without HTTPS, so you can use ngrok [https://ngrok.com/download](https://ngrok.com) login and get the token for ngrok, now you can install ngrok and start it;
-
-```bash
-ngrok http 5009 # or the port of this service
-```
-
-Now you get a callback url with HTTPS mapped to the port of this service, now you can use this url as callback url;
-
----
-
-## Endpoints
-
-The principal functions of the service are:
-- **POST** `/messages/send-message`: Send a message to a WhatsApp user;
-  
-```json
-
-{
-    "phone": "18099982632",
-    "message": "Test the endpoint"
-}
-```
-
-- **POST** `/messages/send-message-template`: Send a template message;
-
-```json
-  {
-      "phone": "18099982632",
-      "template": {
-        "name": "unique_code_request",
-        "components": [
-          {
-            "type": "body",
-            "parameters": [
-              {
-                "type": "text",
-                "text": "unicode or the message"
-              }
-            ]
-          }
-        ]
-      }
-  }
-  ```
-Read more about the templates [here](https://developers.facebook.com/docs/whatsapp/cloud-api/guides/send-message-templates#text-based)
-
-## Docker
-
-For development you can use the `docker-compose.dev.yml` file;
+## Local development and deployment
 
 ```bash
-docker-compose -f docker-compose.dev.yml up
+npm install
+npm run dev
+npm test
+npm run deploy
 ```
 
-For production you can use the `docker-compose.yml` file;
-
-```bash
-docker-compose up
-```
-
----
-:heart:
+For local Worker development, create a `.dev.vars` file with the same secret
+names listed above. Do not commit that file.
